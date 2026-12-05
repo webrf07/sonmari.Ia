@@ -34,3 +34,11 @@ Needs a host with a persistent disk (not serverless). `PORT` and `DATA_DIR` are 
 - Address, telephone and opening hours are empty until verified.
 - Japanese and Korean text should be reviewed by a native speaker.
 - Behind a reverse proxy, rate limits are shared by all visitors.
+
+## GitHub Pages demo (static)
+
+`npm run build:pages` writes `dist/` (public site only; no admin, no backend).
+The workflow `.github/workflows/pages.yml` publishes it on every push to `main`.
+Required once: Settings → Pages → Build and deployment → Source: **GitHub Actions**.
+The reservation form is validated in the browser; nothing is sent or stored.
+Demo content lives in `demo/`; admin edits do not change the Pages site.

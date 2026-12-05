@@ -1,0 +1,114 @@
+{
+ "demo": true,
+ "general": {
+  "name": "SONMARI",
+  "phone": "",
+  "email": "",
+  "address": "",
+  "instagram": "https://www.instagram.com/sonmari.la",
+  "maps": "https://maps.app.goo.gl/tKunfLewHd99Ets87",
+  "website": ""
+ },
+ "hours": {
+  "week": [
+   {
+    "closed": false,
+    "lunch": "",
+    "dinner": ""
+   },
+   {
+    "closed": false,
+    "lunch": "",
+    "dinner": ""
+   },
+   {
+    "closed": false,
+    "lunch": "",
+    "dinner": ""
+   },
+   {
+    "closed": false,
+    "lunch": "",
+    "dinner": ""
+   },
+   {
+    "closed": false,
+    "lunch": "",
+    "dinner": ""
+   },
+   {
+    "closed": false,
+    "lunch": "",
+    "dinner": ""
+   },
+   {
+    "closed": false,
+    "lunch": "",
+    "dinner": ""
+   }
+  ],
+  "holidays": []
+ },
+ "booking": {
+  "policy": "",
+  "enabled": true,
+  "interval": 30,
+  "open": "11:30",
+  "close": "21:30",
+  "minParty": 1,
+  "maxParty": 10,
+  "maxTables": 3,
+  "advanceDays": 60
+ },
+ "languages": {
+  "default": "en",
+  "enabled": [
+   "en",
+   "ja",
+   "ko"
+  ]
+ },
+ "translations": {
+  "en": {},
+  "ja": {},
+  "ko": {}
+ },
+ "menuImages": {
+  "dinner": "assets/menu-dinner.jpg",
+  "lunch": "assets/menu-lunch.jpg",
+  "drink": "assets/menu-drink.jpg"
+ },
+ "menu": [],
+ "gallery": [
+  {
+   "image": "gallery/concept-1.svg",
+   "caption": "Concept artwork",
+   "hero": 0
+  },
+  {
+   "image": "gallery/concept-2.svg",
+   "caption": "Concept artwork",
+   "hero": 0
+  },
+  {
+   "image": "gallery/concept-3.svg",
+   "caption": "Concept artwork",
+   "hero": 0
+  },
+  {
+   "image": "gallery/concept-4.svg",
+   "caption": "Concept artwork",
+   "hero": 0
+  },
+  {
+   "image": "gallery/concept-5.svg",
+   "caption": "Concept artwork",
+   "hero": 0
+  },
+  {
+   "image": "gallery/concept-6.svg",
+   "caption": "Concept artwork",
+   "hero": 0
+  }
+ ]
+}

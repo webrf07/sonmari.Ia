@@ -1,11 +1,14 @@
-import {STRINGS} from '/i18n.js';
+import {STRINGS} from './i18n.js';
 const $=s=>document.querySelector(s);
 const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n};
 const store={get(){try{return localStorage.getItem('lang')}catch{return null}},set(v){try{localStorage.setItem('lang',v)}catch{}}};
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// The GitHub Pages build adds this tag: no backend, data comes from a local file.
+const isStatic=!!document.querySelector('meta[name="static-demo"]');
 const preview=new URLSearchParams(location.search).has('preview');
-const res=await fetch(preview?'/api/admin/preview':'/api/public');
-const D=await (res.ok?res:await fetch('/api/public')).json();
+let res=await fetch(isStatic?'demo-data.json':preview?'api/admin/preview':'api/public');
+if(!res.ok&&preview)res=await fetch('api/public');
+const D=await res.json();
 let lang=store.get();if(!D.languages.enabled.includes(lang))lang=D.languages.default;
 let current=null,list=[],index=0,zoom=1;
 const t=k=>D.translations[lang]?.[k]||STRINGS[lang][k]||k;
@@ -40,7 +43,7 @@ function showMenu(m){
 function gallery(){
  const g=D.gallery,hero=g.find(x=>x.hero);
  if(hero)$('#heroBg').style.backgroundImage=`linear-gradient(#080808aa,#080808dd),url(${hero.image})`;
- $('#grid').replaceChildren(...(g.length?g.map((x,i)=>el('button',{type:'button',onclick:()=>openBox(g.map(y=>y.image),i)},el('img',{src:x.image,alt:x.caption||'',loading:'lazy'}))):[el('p',{textContent:t('galleryEmpty')})]));
+ $('#grid').replaceChildren(...(g.length?g.map((x,i)=>el('button',{type:'button',onclick:()=>openBox(g.map(y=>y.image),i)},el('img',{src:x.image,alt:x.caption||'',loading:'lazy'}),x.caption?el('small',{textContent:x.caption}):'')):[el('p',{textContent:t('galleryEmpty')})]));
 }
 const box=$('#box'),big=$('#big');
 function paint(){big.src=list[index];big.style.transform='';big.style.height=zoom===1?'':`${zoom*100}%`;big.style.maxWidth=zoom===1?'':'none';
@@ -81,7 +84,14 @@ function form(){
 }
 $('#form').onsubmit=async e=>{
  e.preventDefault();const f=e.target;f.querySelectorAll('.err').forEach(n=>n.textContent='');
- let r,j;try{r=await fetch('/api/reservations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});j=await r.json()}catch{r={ok:false};j={}}
+ const values=Object.fromEntries(new FormData(f));
+ let r,j;try{
+  if(isStatic){ // validated in the browser only: nothing is sent or stored
+   const {validateReservation}=await import('./validate.js');
+   const {errors}=validateReservation(values,D.booking);
+   r={ok:!Object.keys(errors).length};j={errors,stored:false};
+  }else{r=await fetch('api/reservations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values)});j=await r.json()}
+ }catch{r={ok:false};j={}}
  if(r.ok){f.reset();f.hidden=true;$('#done').hidden=false;$('#done').textContent=t(j.stored?'sent':'demoDone');return}
  const errs=j.errors||{name:r.status===429?'rate':'required'};
  for(const [k,v] of Object.entries(errs)){const n=$('#e_'+k);if(n)n.textContent=t('err_'+v)}

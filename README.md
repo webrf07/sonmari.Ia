@@ -42,3 +42,13 @@ The workflow `.github/workflows/pages.yml` publishes it on every push to `main`.
 Required once: Settings → Pages → Build and deployment → Source: **GitHub Actions**.
 The reservation form is validated in the browser; nothing is sent or stored.
 Demo content lives in `demo/`; admin edits do not change the Pages site.
+
+## Audit notes
+
+- `dist/` is committed so the demo also loads if Pages publishes the branch (root `index.html` redirects to `dist/`).
+  After changing `public/`, `demo/` or `server/validate.js`, run `npm run build:pages` and commit.
+- Production needs `APP_MODE=production`, `DATA_DIR` (persistent disk) and HTTPS. Set the restaurant time zone in
+  Settings (default UTC). Behind one reverse proxy set `TRUST_PROXY=1` so rate limits are per visitor.
+- Restore a backup: stop the server, delete `sonmari.db-wal` and `sonmari.db-shm`, copy the backup over
+  `DATA_DIR/sonmari.db`, start again. Uploaded images are in `DATA_DIR/uploads`; back them up separately.
+- Browser check: `node test/browser.mjs` (requires Playwright).

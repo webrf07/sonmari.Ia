@@ -1,0 +1,40 @@
+:root{--bg:#080808;--bur:#42151D;--wine:#241014;--gold:#B89A62;--ivory:#E9E1D5;--gray:#99938D}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ivory);font:300 16px/1.7 system-ui,sans-serif}
+h1,h2,h3,.logo,.mark{font-family:"Cormorant Garamond","Noto Serif JP","Noto Serif KR",Georgia,serif;font-weight:400;line-height:1.15;word-break:keep-all;overflow-wrap:anywhere}
+h2{font-size:clamp(2rem,5vw,4rem)}a{color:inherit}[hidden]{display:none!important}img{max-width:100%}
+header{position:fixed;inset:0 0 auto;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 5vw;transition:background .4s}
+header.solid,header.open{background:#080808f2}.logo{font-size:1.5rem;letter-spacing:.25em;text-decoration:none}
+nav{display:flex;gap:1.6rem}nav a{text-decoration:none;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase}
+button,.btn{font:inherit;color:inherit;background:none;border:1px solid #b89a6266;padding:.65rem 1.2rem;cursor:pointer;text-decoration:none;min-height:44px;transition:background .3s,transform .2s}
+button:hover,.btn:hover,button[aria-pressed=true]{background:var(--bur)}.btn.solid{background:var(--bur);border-color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}#burger{display:none}#langs{display:flex}#langs button{padding:.2rem .6rem;font-size:.75rem}
+section{padding:clamp(4rem,10vw,9rem) 7vw}
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;overflow:hidden;isolation:isolate}
+#heroBg{position:absolute;inset:-10%;z-index:-1;background:radial-gradient(ellipse at 70% 30%,#42151Dcc,transparent 55%),radial-gradient(ellipse at 20% 85%,#241014,transparent 60%),var(--bg);background-size:cover;background-position:center;animation:in 3s 1s both}
+.mark{letter-spacing:.7em;color:var(--gold);animation:in 1.6s both}h1{font-size:clamp(2.4rem,min(7vw,11vh),5.5rem);max-width:18ch;margin:.2em 0}
+h1 span{display:inline-block;animation:up 1s both}.hero>p{animation:in 1s 2s both}.ctas{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+.scroll{position:absolute;bottom:2rem;font-size:.7rem;letter-spacing:.4em;color:var(--gray);animation:in 1s 3s both}
+@keyframes in{from{opacity:0}}@keyframes up{from{opacity:0;transform:translateY(.7em)}}@keyframes unfold{from{opacity:0;clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity 1s,transform 1s}.reveal.on{opacity:1;transform:none}
+.split{display:grid;grid-template-columns:3fr 2fr;gap:6vw;border-top:1px solid #b89a6233;align-items:end}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;perspective:900px}
+.card{height:340px;display:flex;align-items:flex-end;background-size:cover;background-position:center;font:1.6rem Georgia,serif;text-align:left;transform-style:preserve-3d}
+.card:hover{background-color:transparent}.card span{background:#080808e6;padding:.4rem 1rem}
+#menuPanel .sheet{max-width:560px;margin:3rem auto;text-align:center;animation:unfold 1.1s both}#menuPanel .sheet img{display:block;width:100%;cursor:zoom-in;margin-bottom:1rem}
+.items{max-width:700px;margin:auto}.item{display:flex;gap:1rem;justify-content:space-between;border-bottom:1px solid #b89a6233;padding:.8rem 0}.item img{width:70px;height:70px;object-fit:cover}
+.experience{background:var(--wine);text-align:center}.experience h3{font-size:clamp(1.8rem,5vw,4.5rem);margin:1em 0}small{color:var(--gray)}
+#grid{columns:3 240px}#grid button{padding:0;border:0;margin:0 0 1rem;width:100%;overflow:hidden}#grid small{display:block;padding:.4rem}#grid img{display:block;width:100%;transition:transform .8s}#grid button:hover img{transform:scale(1.06)}
+form{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;max-width:760px}label{display:flex;flex-direction:column;font-size:.8rem;color:var(--gray)}label.wide,form>button{grid-column:1/-1}
+input,select,textarea{font:inherit;color:var(--ivory);background:#141012;border:0;border-bottom:1px solid #b89a6288;padding:.7rem;color-scheme:dark;width:100%;min-width:0}
+.err{color:#ff9d9d;min-height:1.2em}.notice{border-left:2px solid var(--gold);padding-left:1rem;max-width:760px;color:var(--gray)}
+#done{font:1.6rem Georgia,serif;border:1px solid var(--gold);padding:2rem;max-width:760px;animation:up .8s both}
+#info a{display:inline-block;margin:0 1rem 1rem 0}footer{padding:2rem 7vw;color:var(--gray);border-top:1px solid #b89a6233}
+dialog{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#080808fa;color:var(--ivory)}dialog[open]{animation:in .35s}
+.bar{display:flex;justify-content:flex-end;gap:.4rem;padding:.6rem}.stage{height:calc(100% - 70px);overflow:auto;text-align:center}#big{height:100%;max-width:none;object-fit:contain}
+@media(max-width:800px){#burger{display:block}nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;background:#080808f2;padding:1.5rem 5vw}header.open nav{display:flex;animation:unfold .4s}#burger{order:3}.split,#cards,form{grid-template-columns:1fr}.card{height:220px}.logo{font-size:1.1rem}#big{height:auto;max-width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+#state{position:fixed;inset:auto 0 1rem;text-align:center;z-index:9;color:var(--gold)}.failed main{visibility:hidden}
+#ribbon{border:1px solid #b89a6266;padding:.3rem .9rem;font-size:.75rem;color:var(--gold);margin:0 1rem;max-width:90%}
+.items h3{color:var(--gold);margin:2rem 0 0}.item.off{opacity:.55}.item>div{min-width:0}
+@media(min-width:801px) and (max-width:1100px){header{padding-inline:2vw;gap:.5rem}nav{gap:.7rem}nav a{letter-spacing:.04em;font-size:.7rem}.logo{font-size:1.1rem;letter-spacing:.15em}}
+@media(max-width:420px){header{padding-inline:3vw;gap:.3rem}.logo{font-size:.95rem;letter-spacing:.1em}#langs button{padding:.2rem .35rem;white-space:nowrap}#burger{padding:.4rem .7rem}}.logo,#langs button{white-space:nowrap}

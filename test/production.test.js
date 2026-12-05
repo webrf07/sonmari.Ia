@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {DatabaseSync} from 'node:sqlite';
+const dir=mkdtempSync(tmpdir()+'/son-prod-');
+process.env.DATA_DIR=dir;process.env.APP_MODE='production';
+const {server}=await import('../server/index.js');
+const {db,hashPassword,setSetting,getSetting}=await import('../server/db.js');
+
+test('production reservations, persistence and admin',async t=>{
+ await new Promise(r=>server.listen(0,r));t.after(()=>server.close());
+ const base='http://localhost:'+server.address().port;
+ const call=(p,body,headers={},method=body?'POST':'GET')=>fetch(base+p,{method,headers:{...(body?{'Content-Type':'application/json'}:{}),...headers},body:body&&JSON.stringify(body)});
+ setSetting('booking',{...getSetting('booking'),maxGuestsPerSlot:4});
+ const b={name:'A',dial:'+1',phone:'2135550100',date:new Date(Date.now()+2*864e5).toISOString().slice(0,10),time:'19:00',guests:3,tables:1};
+ const first=await call('/api/reservations',b);assert.equal(first.status,201);assert.equal((await first.json()).status,'PENDING');
+ assert.equal((await (await call('/api/reservations',b)).json()).errors.time,'duplicate');
+ assert.equal((await (await call('/api/reservations',{...b,phone:'2135550101'})).json()).errors.time,'full');
+ const other=new DatabaseSync(dir+'/sonmari.db');assert.equal(other.prepare('SELECT COUNT(*) n FROM reservations').get().n,1);other.close();
+ assert.equal((await call('/api/reservations',b,{Origin:'null'})).status,403);
+ assert.equal((await call('/api/admin/reservations/1',null,{},'GET')).status,401);
+ db.prepare('INSERT INTO admins(email,hash) VALUES(?,?)').run('a@b.co',hashPassword('correct-horse-battery'));
+ const login=await call('/api/login',{email:'a@b.co',password:'correct-horse-battery'});
+ const set=login.headers.get('set-cookie');assert.match(set,/HttpOnly/);assert.match(set,/Secure/);
+ const h={cookie:set.split(';')[0]};
+ assert.equal((await call('/api/admin/settings/booking',{interval:0},h)).status,422);
+ assert.equal((await call('/api/admin/settings/booking',{timezone:'Nope/Zone'},h)).status,422);
+ assert.equal((await call('/api/admin/reservations/1',{},{...h,'Content-Type':'application/json'},'DELETE')).status,200);
+ assert.equal(db.prepare('SELECT COUNT(*) n FROM reservations').get().n,0);
+});

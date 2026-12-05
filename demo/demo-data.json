@@ -58,7 +58,8 @@
   "minParty": 1,
   "maxParty": 10,
   "maxTables": 3,
-  "advanceDays": 60
+  "advanceDays": 60,
+  "timezone": "UTC"
  },
  "languages": {
   "default": "en",
@@ -78,7 +79,98 @@
   "lunch": "assets/menu-lunch.jpg",
   "drink": "assets/menu-drink.jpg"
  },
- "menu": [],
+ "menu": [
+  {
+   "menu": "dinner",
+   "category": "Sample category A",
+   "category_ja": "サンプル分類A",
+   "category_ko": "샘플 분류 A",
+   "name_en": "Placeholder item A",
+   "name_ja": "サンプル品目A",
+   "name_ko": "샘플 메뉴 A",
+   "desc_en": "Demo placeholder, not a real dish. See the menu image above.",
+   "desc_ja": "デモ用の仮データで、実際の料理ではありません。上のメニュー画像をご覧ください。",
+   "desc_ko": "데모용 임시 항목이며 실제 메뉴가 아닙니다. 위의 메뉴 이미지를 확인하세요.",
+   "price": "—",
+   "image": "",
+   "available": 1
+  },
+  {
+   "menu": "dinner",
+   "category": "Sample category B",
+   "category_ja": "サンプル分類B",
+   "category_ko": "샘플 분류 B",
+   "name_en": "Placeholder item B",
+   "name_ja": "サンプル品目B",
+   "name_ko": "샘플 메뉴 B",
+   "desc_en": "Demo placeholder, not a real dish. See the menu image above.",
+   "desc_ja": "デモ用の仮データで、実際の料理ではありません。上のメニュー画像をご覧ください。",
+   "desc_ko": "데모용 임시 항목이며 실제 메뉴가 아닙니다. 위의 메뉴 이미지를 확인하세요.",
+   "price": "—",
+   "image": "",
+   "available": 1
+  },
+  {
+   "menu": "lunch",
+   "category": "Sample category A",
+   "category_ja": "サンプル分類A",
+   "category_ko": "샘플 분류 A",
+   "name_en": "Placeholder item A",
+   "name_ja": "サンプル品目A",
+   "name_ko": "샘플 메뉴 A",
+   "desc_en": "Demo placeholder, not a real dish. See the menu image above.",
+   "desc_ja": "デモ用の仮データで、実際の料理ではありません。上のメニュー画像をご覧ください。",
+   "desc_ko": "데모용 임시 항목이며 실제 메뉴가 아닙니다. 위의 메뉴 이미지를 확인하세요.",
+   "price": "—",
+   "image": "",
+   "available": 1
+  },
+  {
+   "menu": "lunch",
+   "category": "Sample category B",
+   "category_ja": "サンプル分類B",
+   "category_ko": "샘플 분류 B",
+   "name_en": "Placeholder item B",
+   "name_ja": "サンプル品目B",
+   "name_ko": "샘플 메뉴 B",
+   "desc_en": "Demo placeholder, not a real dish. See the menu image above.",
+   "desc_ja": "デモ用の仮データで、実際の料理ではありません。上のメニュー画像をご覧ください。",
+   "desc_ko": "데모용 임시 항목이며 실제 메뉴가 아닙니다. 위의 메뉴 이미지를 확인하세요.",
+   "price": "—",
+   "image": "",
+   "available": 1
+  },
+  {
+   "menu": "drink",
+   "category": "Sample category A",
+   "category_ja": "サンプル分類A",
+   "category_ko": "샘플 분류 A",
+   "name_en": "Placeholder item A",
+   "name_ja": "サンプル品目A",
+   "name_ko": "샘플 메뉴 A",
+   "desc_en": "Demo placeholder, not a real dish. See the menu image above.",
+   "desc_ja": "デモ用の仮データで、実際の料理ではありません。上のメニュー画像をご覧ください。",
+   "desc_ko": "데모용 임시 항목이며 실제 메뉴가 아닙니다. 위의 메뉴 이미지를 확인하세요.",
+   "price": "—",
+   "image": "",
+   "available": 1
+  },
+  {
+   "menu": "drink",
+   "category": "Sample category B",
+   "category_ja": "サンプル分類B",
+   "category_ko": "샘플 분류 B",
+   "name_en": "Placeholder item B",
+   "name_ja": "サンプル品目B",
+   "name_ko": "샘플 메뉴 B",
+   "desc_en": "Demo placeholder, not a real dish. See the menu image above.",
+   "desc_ja": "デモ用の仮データで、実際の料理ではありません。上のメニュー画像をご覧ください。",
+   "desc_ko": "데모용 임시 항목이며 실제 메뉴가 아닙니다. 위의 메뉴 이미지를 확인하세요.",
+   "price": "—",
+   "image": "",
+   "available": 1
+  }
+ ],
  "gallery": [
   {
    "image": "gallery/concept-1.svg",
@@ -88,7 +180,7 @@
   {
    "image": "gallery/concept-2.svg",
    "caption": "Concept artwork",
-   "hero": 0
+   "hero": 1
   },
   {
    "image": "gallery/concept-3.svg",

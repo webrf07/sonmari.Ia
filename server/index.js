@@ -2,15 +2,18 @@ import http from 'node:http';
 import {readFile,writeFile,unlink} from 'node:fs/promises';
 import {randomBytes,createHash} from 'node:crypto';
 import path from 'node:path';
-import {db,DATA,DEFAULTS,getSetting,setSetting,checkPassword} from './db.js';
-import {validateReservation,STATUSES} from './validate.js';
+import {db,DATA,DEFAULTS,getSetting,setSetting,checkPassword,hashPassword} from './db.js';
+import {validateReservation,zonedNow,STATUSES} from './validate.js';
 
 const PROD=process.env.APP_MODE==='production';
 const PUB=path.resolve(import.meta.dirname,'../public');
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp'};
 const sha=s=>createHash('sha256').update(s).digest('hex');
 const hits=new Map();
-function limited(key,max,ms){const now=Date.now(),a=(hits.get(key)||[]).filter(t=>now-t<ms);a.push(now);hits.set(key,a);return a.length>max}
+const DUMMY=hashPassword(randomBytes(16).toString('hex')); // equal login timing for unknown emails
+const clientIp=req=>(process.env.TRUST_PROXY&&req.headers['x-forwarded-for']?.split(',').at(-1).trim())||req.socket.remoteAddress;
+const sameHost=(o,h)=>{try{return new URL(o).host===h}catch{return false}};
+function limited(key,max,ms){const now=Date.now();if(hits.size>10_000)hits.clear();const a=(hits.get(key)||[]).filter(t=>now-t<ms);a.push(now);hits.set(key,a);return a.length>max}
 const send=(res,code,obj,headers={})=>{res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store',...headers});res.end(JSON.stringify(obj))};
 async function body(req,max=100_000){const c=[];let n=0;for await(const x of req){n+=x.length;if(n>max)throw Object.assign(new Error('too large'),{status:413});c.push(x)}
  try{const v=JSON.parse(Buffer.concat(c).toString()||'{}');if(v&&typeof v==='object')return v}catch{}throw Object.assign(new Error('bad json'),{status:400})}
@@ -20,23 +23,23 @@ const cookie=(v,age)=>`sid=${v}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${ag
 const MENUS=['dinner','lunch','drink'];
 const url_ok=v=>!v||/^https:\/\//.test(v);
 const TABLES={
- menu:{table:'menu_items',cols:['menu','category','name_en','name_ja','name_ko','desc_en','desc_ja','desc_ko','price','image','available','published','position']},
+ menu:{table:'menu_items',cols:['menu','category','category_ja','category_ko','name_en','name_ja','name_ko','desc_en','desc_ja','desc_ko','price','image','available','published','position']},
  gallery:{table:'gallery',cols:['image','caption','hero','published','position']}};
 const imageOk=v=>!v||/^\/(uploads|assets)\/[\w.-]+$/.test(v);
 
 function publicData(preview){
  const where=preview?'':'WHERE published=1';
- const {policy,enabled,interval,open,close,minParty,maxParty,maxTables,advanceDays}=getSetting('booking');
- return {demo:!PROD,general:getSetting('general'),hours:getSetting('hours'),booking:{policy,enabled,interval,open,close,minParty,maxParty,maxTables,advanceDays},
+ const {policy,enabled,interval,open,close,minParty,maxParty,maxTables,advanceDays,timezone}=getSetting('booking');
+ return {demo:!PROD,general:getSetting('general'),hours:getSetting('hours'),booking:{policy,enabled,interval,open,close,minParty,maxParty,maxTables,advanceDays,timezone},
   languages:getSetting('languages'),translations:getSetting('translations'),menuImages:getSetting('menuImages'),
   menu:db.prepare(`SELECT * FROM menu_items ${where} ORDER BY position,id`).all(),gallery:db.prepare(`SELECT * FROM gallery ${where} ORDER BY position,id`).all()};
 }
 
 async function api(req,res,url){
- const p=url.pathname.slice(5).split('/'),m=req.method,ip=req.socket.remoteAddress;
+ const p=url.pathname.slice(5).split('/'),m=req.method,ip=clientIp(req);
  if(m!=='GET'){ // CSRF: JSON only, same origin
   if(!(req.headers['content-type']||'').startsWith('application/json'))return send(res,415,{error:'json only'});
-  if(req.headers.origin&&new URL(req.headers.origin).host!==req.headers.host)return send(res,403,{error:'origin'});
+  if(req.headers.origin&&!sameHost(req.headers.origin,req.headers.host))return send(res,403,{error:'origin'});
  }
  if(p[0]==='public'&&m==='GET')return send(res,200,publicData(false));
  if(p[0]==='reservations'&&m==='POST'){
@@ -47,27 +50,32 @@ async function api(req,res,url){
   if(!errors.date&&(h.holidays.includes(data.date)||h.week[new Date(data.date+'T00:00:00Z').getUTCDay()].closed))errors.date='closed';
   if(Object.keys(errors).length)return send(res,422,{errors});
   if(!PROD)return send(res,200,{demo:true,stored:false}); // demo: visitor data is never saved
-  const used=db.prepare("SELECT COALESCE(SUM(guests),0) n FROM reservations WHERE date=? AND time=? AND status IN('PENDING','CONFIRMED')").get(data.date,data.time).n;
-  if(used+data.guests>rules.maxGuestsPerSlot)return send(res,422,{errors:{time:'full'}});
+  // No await between check and insert, so two requests cannot both take the last place (single server process).
+  const used=db.prepare("SELECT COALESCE(SUM(guests),0) g,COALESCE(SUM(tables),0) t,COALESCE(SUM(dial=? AND phone=?),0) dup FROM reservations WHERE date=? AND time=? AND status IN('PENDING','CONFIRMED')").get(data.dial,data.phone,data.date,data.time);
+  if(used.dup)return send(res,422,{errors:{time:'duplicate'}});
+  if(used.g+data.guests>rules.maxGuestsPerSlot||used.t+data.tables>rules.maxTablesPerSlot)return send(res,422,{errors:{time:'full'}});
   insert('reservations',data);return send(res,201,{demo:false,stored:true,status:'PENDING'});
  }
  if(p[0]==='login'&&m==='POST'){
   if(limited('l'+ip,8,900_000))return send(res,429,{error:'Too many attempts. Try again later.'});
   const {email,password}=await body(req);
   const a=db.prepare('SELECT * FROM admins WHERE email=?').get(String(email||'').toLowerCase());
-  if(!a||!checkPassword(String(password||''),a.hash))return send(res,401,{error:'Invalid email or password.'});
+  const ok=checkPassword(String(password||'').slice(0,200),a?.hash||DUMMY);
+  if(!a||!ok)return send(res,401,{error:'Invalid email or password.'});
   const t=randomBytes(32).toString('hex');
+  db.prepare('DELETE FROM sessions WHERE expires<?').run(Date.now());
   db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(sha(t),a.id,Date.now()+8*36e5);
   return send(res,200,{ok:true},{'Set-Cookie':cookie(t,8*3600)});
  }
  if(p[0]!=='admin')return send(res,404,{error:'not found'});
  const user=session(req);if(!user)return send(res,401,{error:'unauthorized'});
  const [,what,id]=p;
- if(what==='me')return send(res,200,{email:user.email,demo:!PROD});
+ if(what==='me')return send(res,200,{email:user.email,demo:!PROD,today:zonedNow(getSetting('booking').timezone).date});
  if(what==='logout'&&m==='POST'){db.prepare('DELETE FROM sessions WHERE admin_id=?').run(user.id);return send(res,200,{ok:true},{'Set-Cookie':cookie('',0)})}
  if(what==='preview')return send(res,200,publicData(true));
  if(what==='reservations'){
   if(m==='GET')return send(res,200,db.prepare('SELECT * FROM reservations ORDER BY date,time').all());
+  if(m==='DELETE'){const r=db.prepare('DELETE FROM reservations WHERE id=?').run(Number(id));return send(res,r.changes?200:404,{ok:!!r.changes})}
   const b=await body(req);
   const old=id?db.prepare('SELECT * FROM reservations WHERE id=?').get(Number(id)):{status:'PENDING'};
   if(!old)return send(res,404,{error:'not found'});
@@ -100,6 +108,11 @@ async function api(req,res,url){
   if(id==='menuImages'&&!MENUS.every(k=>imageOk(next[k])))return send(res,422,{error:'invalid image path'});
   if(id==='languages'&&(!Array.isArray(next.enabled)||!next.enabled.includes(next.default)||!next.enabled.every(l=>['en','ja','ko'].includes(l))))return send(res,422,{error:'default language must be enabled'});
   if(id==='hours'&&(next.week?.length!==7||!Array.isArray(next.holidays)))return send(res,422,{error:'invalid hours'});
+  if(id==='booking'){
+   const int=(k,min,max)=>Number.isInteger(next[k])&&next[k]>=min&&next[k]<=max,hm=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+   try{zonedNow(next.timezone)}catch{return send(res,422,{error:'unknown time zone (use e.g. Europe/Paris)'})}
+   if(!(int('interval',5,240)&&int('minParty',1,100)&&int('maxParty',next.minParty,100)&&int('maxTables',1,20)&&int('maxGuestsPerSlot',1,1000)&&int('maxTablesPerSlot',1,500)&&int('advanceDays',0,730)&&hm(next.open)&&hm(next.close)&&next.open<=next.close))return send(res,422,{error:'invalid reservation settings'});
+  }
   setSetting(id,next);return send(res,200,{ok:true});
  }
  if(what==='upload'&&m==='POST'){
@@ -120,6 +133,7 @@ export const server=http.createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,'http://x');
   if(url.pathname.startsWith('/api/'))return await api(req,res,url);
+  if(url.pathname==='/validate.js'){res.writeHead(200,{'Content-Type':TYPES['.js']});return res.end(await readFile(path.resolve(import.meta.dirname,'validate.js')))}
   let rel=decodeURIComponent(url.pathname),root=PUB;
   if(rel==='/')rel='/index.html';
   else if(rel==='/admin/login'||/^\/admin(\/(reservations|menu|gallery|hours|languages|settings))?\/?$/.test(rel))rel='/admin.html';
@@ -129,4 +143,6 @@ export const server=http.createServer(async(req,res)=>{
   const buf=await readFile(file);res.writeHead(200,{'Content-Type':TYPES[path.extname(file)]});res.end(buf);
  }catch(e){if(e?.status)return send(res,e.status,{error:e.message});if(req.url.startsWith('/api/')){console.error(e);return send(res,500,{error:'server error'})}res.writeHead(404);res.end('Not found')}
 });
-if(process.argv[1]===import.meta.filename){const port=process.env.PORT||3000;server.listen(port,()=>console.log(`SONMARI ${PROD?'PRODUCTION':'DEMO'} http://localhost:${port}`))}
+if(process.argv[1]===import.meta.filename){
+ if(PROD&&!process.env.DATA_DIR){console.error('Set DATA_DIR to persistent storage before running in production.');process.exit(1)}
+ const port=process.env.PORT||3000;server.listen(port,()=>console.log(`SONMARI ${PROD?'PRODUCTION':'DEMO'} http://localhost:${port}`))}

@@ -49,7 +49,8 @@ async function upload(file){
 }
 const STATUS=['PENDING','CONFIRMED','CANCELLED','COMPLETED','NO-SHOW'];
 const RFIELDS=[['name','Name'],['dial','Dialing code'],['phone','Phone'],['email','Email'],['date','Date','date'],['time','Time','time'],['guests','Guests','number'],['tables','Tables','number'],['seating','Seating','select',['any','indoor','outdoor']],['occasion','Occasion','select',['regular','birthday','anniversary','business','other']],['status','Status','select',STATUS],['requests','Requests','area'],['message','Message','area']];
-const today=()=>new Date().toLocaleDateString('en-CA');
+let TODAY=new Date().toLocaleDateString('en-CA');
+const today=()=>TODAY;
 const shift=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10);
 
 const pages={
@@ -71,7 +72,7 @@ const pages={
   let all=[],calendar=false,month=today().slice(0,7);
   const out=el('div'),panel=el('div');
   const load=async()=>{all=await api('admin/reservations');draw()};
-  const set=async(r,status)=>{await api('admin/reservations/'+r.id,'POST',{status});panel.replaceChildren();await load()};
+  const set=async(r,status)=>{if(!confirm(`Set reservation for ${r.name} to ${status}?`))return;await api('admin/reservations/'+r.id,'POST',{status});panel.replaceChildren();await load()};
   const detail=r=>{panel.replaceChildren(editor(r.id?`Reservation #${r.id}`:'New reservation',RFIELDS,r,async data=>{await api('admin/reservations'+(r.id?'/'+r.id:''),'POST',data);await load()},()=>panel.replaceChildren()));panel.scrollIntoView()};
   function draw(){
    const term=q.value.toLowerCase();
@@ -80,7 +81,7 @@ const pages={
     const days=new Date(+month.slice(0,4),+month.slice(5),0).getDate();
     out.replaceChildren(el('input',{type:'month',value:month,ariaLabel:'Month',onchange(e){month=e.target.value||month;draw()}}),el('div',{className:'stats'},...[...Array(days)].map((_,i)=>{const date=`${month}-${String(i+1).padStart(2,'0')}`;return el('div',{className:'stat'},date.slice(8),...rows.filter(r=>r.date===date).map(r=>btn(`${r.time} ${r.name} (${r.guests}) ${r.status}`,()=>detail(r))))})));
    }else out.replaceChildren(table(['Date','Time','Name','Contact','Guests','Tables','Seating','Requests','Status','Actions'],rows.map(r=>[r.date,r.time,r.name+(r.demo?' · DEMO DATA':''),`${r.dial} ${r.phone} ${r.email}`,r.guests,r.tables,r.seating,r.requests,r.status,
-    el('div',{className:'tools'},btn('Details / edit',()=>detail(r)),btn('Confirm',()=>set(r,'CONFIRMED')),btn('Reject',()=>set(r,'CANCELLED')),btn('Cancel',()=>set(r,'CANCELLED')),btn('Completed',()=>set(r,'COMPLETED')),btn('No-show',()=>set(r,'NO-SHOW')))])));
+    el('div',{className:'tools'},btn('Details / edit',()=>detail(r)),btn('Confirm',()=>set(r,'CONFIRMED')),btn('Reject',()=>set(r,'CANCELLED')),btn('Cancel',()=>set(r,'CANCELLED')),btn('Completed',()=>set(r,'COMPLETED')),btn('No-show',()=>set(r,'NO-SHOW')),btn('Delete',async()=>{if(confirm('Permanently delete this reservation?')){await api('admin/reservations/'+r.id,'DELETE');panel.replaceChildren();await load()}}))])));
   }
   q.oninput=d.onchange=s.onchange=draw;
   v.append(el('div',{className:'tools'},q,d,s,btn('Table / calendar',()=>{calendar=!calendar;draw()}),btn('Add reservation',()=>detail({guests:2,tables:1,dial:'+1',date:today(),time:'19:00'}))),panel,out);
@@ -88,7 +89,7 @@ const pages={
  },
  async menu(v){
   let menu='dinner';const out=el('div'),panel=el('div');
-  const fields=[['menu','Menu','select',['dinner','lunch','drink']],['category','Category'],...['en','ja','ko'].flatMap(l=>[['name_'+l,`Name (${l})`],['desc_'+l,`Description (${l})`,'area']]),['price','Price'],['image','Photograph','file'],['available','Available','check'],['published','Published','check'],['position','Order','number']];
+  const fields=[['menu','Menu','select',['dinner','lunch','drink']],['category','Category (en)'],['category_ja','Category (ja)'],['category_ko','Category (ko)'],...['en','ja','ko'].flatMap(l=>[['name_'+l,`Name (${l})`],['desc_'+l,`Description (${l})`,'area']]),['price','Price'],['image','Photograph','file'],['available','Available','check'],['published','Published','check'],['position','Order','number']];
   const edit=item=>panel.replaceChildren(editor(item.id?'Edit item':'New item',fields,item,async data=>{await api('admin/menu'+(item.id?'/'+item.id:''),'POST',data);panel.replaceChildren();await load()},()=>panel.replaceChildren()));
   async function load(){
    const items=(await api('admin/menu')).filter(i=>i.menu===menu),images=await api('admin/settings/menuImages');
@@ -127,7 +128,7 @@ const pages={
  async settings(v){
   const section=async(key,title,fields)=>v.append(editor(title,fields,await api('admin/settings/'+key),d=>api('admin/settings/'+key,'POST',d)));
   await section('general','General',[['name','Restaurant name'],['phone','Telephone'],['email','Email'],['address','Address','area'],['instagram','Instagram URL'],['website','Website URL'],['maps','Google Maps URL']]);
-  await section('booking','Reservations',[['enabled','Reservations enabled','check'],['interval','Time interval (minutes)','number'],['open','First booking time','time'],['close','Last booking time','time'],['minParty','Minimum party','number'],['maxParty','Maximum party','number'],['maxTables','Maximum tables','number'],['maxGuestsPerSlot','Maximum guests per time slot','number'],['advanceDays','Book up to N days ahead','number'],['policy','Cancellation policy','area']]);
+  await section('booking','Reservations',[['enabled','Reservations enabled','check'],['interval','Time interval (minutes)','number'],['open','First booking time','time'],['close','Last booking time','time'],['minParty','Minimum party','number'],['maxParty','Maximum party','number'],['maxTables','Maximum tables','number'],['maxGuestsPerSlot','Maximum guests per time slot','number'],['maxTablesPerSlot','Maximum tables per time slot','number'],['timezone','Restaurant time zone (e.g. Europe/Paris)'],['advanceDays','Book up to N days ahead','number'],['policy','Cancellation policy','area']]);
   v.append(el('p',{className:'notice',textContent:'Email is NOT connected. These preferences are saved, but no email is sent.'}));
   await section('notifications','Notifications',[['newReservation','New reservation','check'],['confirmation','Confirmation','check'],['cancellation','Cancellation','check'],['email','Notification email','email']]);
  }
@@ -139,8 +140,9 @@ if(location.pathname==='/admin/login'){
  f.onsubmit=async e=>{e.preventDefault();try{await api('login','POST',Object.fromEntries(new FormData(f)));location.href='/admin'}catch(err){msg.textContent=err.message}};
  app.append(el('div',{className:'login'},el('h2',{textContent:'SONMARI Admin'}),f,msg,el('p',{className:'notice',textContent:'Password reset: the server operator runs the "npm run admin" command (see README).'})));
 }else{
- const me=await api('admin/me'),name=location.pathname.split('/')[2]||'overview';
+ const me=await api('admin/me');TODAY=me.today;const name=location.pathname.split('/')[2]||'overview';
  const view=el('div',{className:'page'},...(me.demo?[el('span',{className:'badge',textContent:'DEMO MODE · DEMO DATA'})]:[]),el('h2',{textContent:name[0].toUpperCase()+name.slice(1)}));
  app.append(el('div',{className:'shell'},el('aside',{},el('strong',{textContent:'SONMARI'}),...Object.keys(pages).map(p=>el('a',{href:p==='overview'?'/admin':'/admin/'+p,textContent:p[0].toUpperCase()+p.slice(1),...(p===name?{ariaCurrent:'page'}:{})})),btn('Log out',async()=>{await api('admin/logout','POST');location.href='/admin/login'})),view));
- try{await pages[name](view)}catch(e){view.append(el('p',{className:'err',textContent:e.message}))}
+ const wait=el('p',{textContent:'Loading…',role:'status'});view.append(wait);
+ try{await pages[name](view);wait.remove()}catch(e){wait.remove();view.append(el('p',{className:'err',textContent:e.message}))}
 }

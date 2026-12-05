@@ -1,5 +1,5 @@
-import {STRINGS} from './i18n.js?v=d4ff0682';
-import {zonedNow} from './validate.js?v=d4ff0682';
+import {STRINGS} from './i18n.js?v=d2fa7455';
+import {zonedNow} from './validate.js?v=d2fa7455';
 const $=s=>document.querySelector(s);
 const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n};
 const store={get(){try{return localStorage.getItem('lang')}catch{return null}},set(v){try{localStorage.setItem('lang',v)}catch{}}};
@@ -9,7 +9,7 @@ const isStatic=!!document.querySelector('meta[name="static-demo"]');
 const preview=new URLSearchParams(location.search).has('preview');
 async function load(){
  try{
-  let res=await fetch(isStatic?'demo-data.json?v=d4ff0682':preview?'api/admin/preview':'api/public');
+  let res=await fetch(isStatic?'demo-data.json?v=d2fa7455':preview?'api/admin/preview':'api/public');
   if(!res.ok&&preview&&!isStatic)res=await fetch('api/public');
   if(!res.ok)throw new Error(res.status);
   return await res.json();
@@ -53,7 +53,7 @@ function showMenu(m){
  const items=D.menu.filter(i=>i.menu===m);
  $('#menuPanel').replaceChildren(
   el('div',{className:'sheet'},el('img',{src,alt:t(m),onclick:open}),el('button',{type:'button',textContent:t('full'),onclick:open})),
-  el('div',{className:'items'},...(items.length?[...Map.groupBy(items,i=>field(i,'category')||i.category||'')].flatMap(([cat,group])=>[el('h3',{textContent:cat}),...group.map(dish)]):[el('p',{textContent:t('menuEmpty')})])));
+  el('div',{className:'items'},...(items.length?[...items.reduce((m,i)=>{const k=field(i,'category');return m.set(k,[...(m.get(k)||[]),i])},new Map())].flatMap(([cat,group])=>[el('h3',{textContent:cat}),...group.map(dish)]):[el('p',{textContent:t('menuEmpty')})])));
 }
 const dish=i=>el('div',{className:'item'+(i.available?'':' off')},...(i.image?[el('img',{src:i.image,alt:field(i,'name'),loading:'lazy'})]:[]),
  el('div',{style:'flex:1'},el('strong',{textContent:field(i,'name')}),el('div',{textContent:field(i,'desc')}),el('small',{textContent:i.available?'':t('soldOut')})),el('span',{textContent:i.price||''}));
@@ -105,7 +105,7 @@ $('#form').onsubmit=async e=>{
  const send=f.querySelector('button');send.disabled=true;
  let r,j;try{
   if(isStatic){ // validated in the browser only: nothing is sent or stored
-   const {validateReservation}=await import('./validate.js?v=d4ff0682');
+   const {validateReservation}=await import('./validate.js?v=d2fa7455');
    const {errors}=validateReservation(values,D.booking);
    if(!errors.date&&(D.hours.holidays.includes(values.date)||D.hours.week[new Date(values.date+'T00:00:00Z').getUTCDay()].closed))errors.date='closed';
    r={ok:!Object.keys(errors).length};j={errors,stored:false};

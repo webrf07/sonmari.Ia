@@ -53,7 +53,7 @@ function showMenu(m){
  const items=D.menu.filter(i=>i.menu===m);
  $('#menuPanel').replaceChildren(
   el('div',{className:'sheet'},el('img',{src,alt:t(m),onclick:open}),el('button',{type:'button',textContent:t('full'),onclick:open})),
-  el('div',{className:'items'},...(items.length?[...Map.groupBy(items,i=>field(i,'category')||i.category||'')].flatMap(([cat,group])=>[el('h3',{textContent:cat}),...group.map(dish)]):[el('p',{textContent:t('menuEmpty')})])));
+  el('div',{className:'items'},...(items.length?[...items.reduce((m,i)=>{const k=field(i,'category');return m.set(k,[...(m.get(k)||[]),i])},new Map())].flatMap(([cat,group])=>[el('h3',{textContent:cat}),...group.map(dish)]):[el('p',{textContent:t('menuEmpty')})])));
 }
 const dish=i=>el('div',{className:'item'+(i.available?'':' off')},...(i.image?[el('img',{src:i.image,alt:field(i,'name'),loading:'lazy'})]:[]),
  el('div',{style:'flex:1'},el('strong',{textContent:field(i,'name')}),el('div',{textContent:field(i,'desc')}),el('small',{textContent:i.available?'':t('soldOut')})),el('span',{textContent:i.price||''}));

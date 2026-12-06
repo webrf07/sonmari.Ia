@@ -24,7 +24,7 @@ document.querySelector('#state').remove();
 const FALLBACK='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#241014"/><circle cx="200" cy="150" r="50" fill="none" stroke="#B89A62"/></svg>');
 addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.src!==FALLBACK)i.src=FALLBACK},true);
 let lang=store.get();if(!D.languages.enabled.includes(lang))lang=D.languages.default;
-let current=null,list=[],index=0,zoom=1;
+let list=[],index=0,zoom=1;
 const t=k=>D.translations[lang]?.[k]||STRINGS[lang][k]||k;
 const field=(i,base)=>i[`${base}_${lang}`]||i[`${base}_en`]||(base==='category'?i.category:'')||'';
 
@@ -37,29 +37,33 @@ function render(){
  $('#demo').hidden=$('#ribbon').hidden=!D.demo;
  const name=D.general.name||'SONMARI';document.querySelectorAll('.logo,.mark').forEach(n=>n.textContent=name);
  for(const b of box.querySelectorAll('[data-a]'))b.ariaLabel=t({prev:'prev',next:'next',in:'zoomIn',out:'zoomOut',full:'full',close:'close'}[b.dataset.a]);
- cards();showMenu(current);gallery();form();info();
+ cat='';menuUI();featured();gallery();form();info();
 }
-function cards(){
- $('#cards').replaceChildren(...['dinner','lunch','drink'].map(m=>{
-  const c=el('button',{type:'button',className:'card',ariaPressed:String(current===m),onclick(){current=m;cards();showMenu(m)}},el('span',{textContent:t(m)}));
-  c.style.backgroundImage=`url(${D.menuImages[m]})`;
-  if(!calm){c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*10}deg) rotateX(${(.5-(e.clientY-r.top)/r.height)*10}deg)`};c.onpointerleave=()=>c.style.transform=''}
-  return c;
- }));
+let cur='dinner',cat='';
+function menuUI(){
+ $('#tabs').replaceChildren(...['dinner','lunch','drink'].map(m=>el('button',{type:'button',className:'tab',ariaPressed:String(cur===m),textContent:t(m),onclick(){cur=m;cat='';menuUI()}})));
+ const all=D.menu.filter(i=>i.menu===cur),cats=[...new Set(all.map(i=>field(i,'category')))];
+ $('#chips').replaceChildren(...['',...cats].map(c=>el('button',{type:'button',className:'chip',ariaPressed:String(cat===c),textContent:c||t('all'),onclick(){cat=c;menuUI()}})));
+ const q=$('#q');q.placeholder=q.ariaLabel=t('search');const term=q.value.trim().toLowerCase();
+ const items=all.filter(i=>(!cat||field(i,'category')===cat)&&(!term||['name_en','name_ja','name_ko','desc_en','desc_ja','desc_ko'].some(k=>(i[k]||'').toLowerCase().includes(term))));
+ const groups=items.reduce((m,i)=>{const k=field(i,'category');return m.set(k,[...(m.get(k)||[]),i])},new Map());
+ const out=$('#menuList');
+ out.replaceChildren(...(items.length?[...groups].map(([c,g])=>el('div',{className:'group'},el('h3',{textContent:c}),...g.map(dish))):[el('p',{textContent:t(all.length?'noResults':'menuEmpty')})]));
+ if(!calm)out.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:450,easing:'ease-out'});
 }
-function showMenu(m){
- if(!m)return;
- const src=D.menuImages[m],open=()=>openBox([src],0);
- const items=D.menu.filter(i=>i.menu===m);
- $('#menuPanel').replaceChildren(
-  el('div',{className:'sheet'},el('img',{src,alt:t(m),onclick:open}),el('button',{type:'button',textContent:t('full'),onclick:open})),
-  el('div',{className:'items'},...(items.length?[...items.reduce((m,i)=>{const k=field(i,'category');return m.set(k,[...(m.get(k)||[]),i])},new Map())].flatMap(([cat,group])=>[el('h3',{textContent:cat}),...group.map(dish)]):[el('p',{textContent:t('menuEmpty')})])));
+$('#q').oninput=()=>menuUI();
+const dish=i=>el('div',{className:'dish'+(i.available?'':' off')},...(i.image?[el('img',{src:i.image,alt:field(i,'name'),loading:'lazy'})]:[]),
+ el('div',{},el('strong',{textContent:field(i,'name')+(i.raw?' *':'')}),...(i.veg?[el('span',{className:'badge',textContent:'V',title:t('vegT')})]:[]),...(i.limited?[el('span',{className:'badge',textContent:t('limitedT')})]:[]),...(i.available?[]:[el('span',{className:'badge',textContent:t('soldOut')})]),
+  ...(field(i,'desc')?[el('p',{textContent:field(i,'desc')})]:[])),el('span',{className:'price',textContent:i.price||''}));
+function featured(){
+ const seen=new Set(),f=D.menu.filter(i=>i.featured&&i.available&&!seen.has(i.name_en)&&seen.add(i.name_en));
+ $('#featured').hidden=!f.length;
+ $('#featList').replaceChildren(...f.map(i=>el('div',{className:'feat'},el('h3',{textContent:field(i,'name')}),el('p',{textContent:field(i,'desc')}),el('span',{className:'price',textContent:i.price}))));
 }
-const dish=i=>el('div',{className:'item'+(i.available?'':' off')},...(i.image?[el('img',{src:i.image,alt:field(i,'name'),loading:'lazy'})]:[]),
- el('div',{style:'flex:1'},el('strong',{textContent:field(i,'name')}),el('div',{textContent:field(i,'desc')}),el('small',{textContent:i.available?'':t('soldOut')})),el('span',{textContent:i.price||''}));
 function gallery(){
  const g=D.gallery,hero=g.find(x=>x.hero);
  if(hero)$('#heroBg').style.backgroundImage=`linear-gradient(#080808aa,#080808dd),url(${hero.image})`;
+ $('#gallery').hidden=!g.length;document.querySelector('#links a[href="#gallery"]').hidden=!g.length;
  $('#grid').replaceChildren(...(g.length?g.map((x,i)=>el('button',{type:'button',onclick:()=>openBox(g.map(y=>y.image),i)},el('img',{src:x.image,alt:x.caption||'',loading:'lazy'}),x.caption?el('small',{textContent:x.caption}):'')):[el('p',{textContent:t('galleryEmpty')})]));
 }
 const box=$('#box'),big=$('#big');
@@ -135,4 +139,7 @@ const burger=$('#burger');const menuState=o=>{$('#nav').classList.toggle('open',
 burger.onclick=()=>menuState(!$('#nav').classList.contains('open'));$('#links').onclick=()=>menuState(false);
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('on')),{rootMargin:'0px 0px -60px'});
 document.querySelectorAll('.reveal').forEach(n=>io.observe(n));
+// Real-time WebGL hero (lazy, no dependencies). Falls back to the CSS gradient if WebGL is unavailable.
+{const cv=el('canvas',{id:'gl',ariaHidden:'true'});$('#home').prepend(cv);
+ import('./hero3d.js').then(m=>{if(!m.startHero(cv,{still:calm||(navigator.hardwareConcurrency||4)<=2,scale:innerWidth<800?.5:.7}))cv.remove()}).catch(()=>cv.remove())}
 render();

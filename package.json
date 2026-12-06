@@ -1,2 +1,2 @@
 {"name":"sonmari-concept","private":true,"type":"module","engines":{"node":">=22.13"},
-"scripts":{"build:pages":"node scripts/build-pages.js","start":"node server/index.js","admin":"node scripts/create-admin.js","seed":"node scripts/seed-demo.js","backup":"node scripts/backup.js","test":"node --test test/*.test.js"}}
+"scripts":{"build:pages":"node scripts/build-pages.js","seed:menu":"node scripts/seed-menu.js","make:demo":"node scripts/make-demo-data.js","start":"node server/index.js","admin":"node scripts/create-admin.js","seed":"node scripts/seed-demo.js","backup":"node scripts/backup.js","test":"node --test test/*.test.js"}}

@@ -8,7 +8,9 @@ async function api(path,method='GET',data){
  if(!r.ok)throw new Error(j.error||Object.keys(j.errors||{}).map(k=>'Check: '+k).join(', ')||'Request failed');
  return j;
 }
-const btn=(text,fn)=>el('button',{type:'button',textContent:text,onclick:async()=>{try{await fn()}catch(e){alert(e.message)}}});
+const toastEl=el('div',{id:'toast',role:'status'});document.body.append(toastEl);
+let toastTimer;const toast=m=>{toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('on'),5000)};
+const btn=(text,fn)=>el('button',{type:'button',textContent:text,onclick:async()=>{try{await fn()}catch(e){toast(e.message)}}});
 const table=(head,rows)=>el('div',{className:'scrollx'},el('table',{},el('tr',{},...head.map(h=>el('th',{textContent:h}))),...rows.map(r=>el('tr',{},...r.map(c=>el('td',{},c instanceof Node?c:String(c??'')))))));
 /** fields: [key,label,type,options] */
 function editor(title,fields,values,save,close){
@@ -89,13 +91,12 @@ const pages={
  },
  async menu(v){
   let menu='dinner';const out=el('div'),panel=el('div');
-  const fields=[['menu','Menu','select',['dinner','lunch','drink']],['category','Category (en)'],['category_ja','Category (ja)'],['category_ko','Category (ko)'],...['en','ja','ko'].flatMap(l=>[['name_'+l,`Name (${l})`],['desc_'+l,`Description (${l})`,'area']]),['price','Price'],['image','Photograph','file'],['available','Available','check'],['published','Published','check'],['position','Order','number']];
+  const fields=[['menu','Menu','select',['dinner','lunch','drink']],['category','Category (en)'],['category_ja','Category (ja)'],['category_ko','Category (ko)'],...['en','ja','ko'].flatMap(l=>[['name_'+l,`Name (${l})`],['desc_'+l,`Description (${l})`,'area']]),['price','Price'],['image','Photograph','file'],['available','Available','check'],['featured','Featured on homepage','check'],['veg','Vegetarian','check'],['limited','Limited','check'],['raw','Raw / undercooked (*)','check'],['published','Published','check'],['position','Order','number']];
   const edit=item=>panel.replaceChildren(editor(item.id?'Edit item':'New item',fields,item,async data=>{await api('admin/menu'+(item.id?'/'+item.id:''),'POST',data);panel.replaceChildren();await load()},()=>panel.replaceChildren()));
   async function load(){
-   const items=(await api('admin/menu')).filter(i=>i.menu===menu),images=await api('admin/settings/menuImages');
+   const items=(await api('admin/menu')).filter(i=>i.menu===menu);
    const move=async(i,step)=>{const order=[...items],to=i+step;if(to<0||to>=order.length)return;[order[i],order[to]]=[order[to],order[i]];for(const [p,x] of order.entries())await api('admin/menu/'+x.id,'POST',{position:p});await load()};
    out.replaceChildren(el('h3',{textContent:menu.toUpperCase()+' MENU'}),
-    editor('Original menu image',[['img','Replace image (shown on the website as soon as saved)','file']],{img:images[menu]},async data=>{await api('admin/settings/menuImages','POST',{[menu]:data.img})}),
     table(['Name','Category','Price','Available','Published','Actions'],items.map((x,i)=>[x.name_en,x.category,x.price,x.available?'Yes':'No',x.published?'Yes':'Hidden',el('div',{className:'tools'},btn('↑',()=>move(i,-1)),btn('↓',()=>move(i,1)),btn('Edit',()=>edit(x)),btn(x.published?'Hide':'Publish',async()=>{await api('admin/menu/'+x.id,'POST',{published:!x.published});await load()}),btn('Delete',async()=>{if(confirm('Delete this item?')){await api('admin/menu/'+x.id,'DELETE');await load()}}))])));
   }
   v.append(el('div',{className:'tools'},...['dinner','lunch','drink'].map(m=>btn(m,async()=>{menu=m;panel.replaceChildren();await load()})),btn('Add item',()=>edit({menu,available:1,position:0})),el('a',{className:'btn',href:'/?preview#menu',target:'_blank',textContent:'Preview drafts'})),panel,out);

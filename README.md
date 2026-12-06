@@ -52,3 +52,14 @@ Demo content lives in `demo/`; admin edits do not change the Pages site.
 - Restore a backup: stop the server, delete `sonmari.db-wal` and `sonmari.db-shm`, copy the backup over
   `DATA_DIR/sonmari.db`, start again. Uploaded images are in `DATA_DIR/uploads`; back them up separately.
 - Browser check: `node test/browser.mjs` (requires Playwright).
+
+## Redesign notes (December 2026)
+
+- Hero: raymarched WebGL scene (`public/hero3d.js`, no libraries). Static frame for reduced motion / weak devices; CSS gradient if WebGL is missing.
+- Menu: 125 dishes transcribed from the three photographed menus (`server/menu-data.js`, photos kept in `reference/`).
+  Prices are as printed; the owner must confirm every item once. Japanese/Korean dish names and descriptions were not
+  invented; they fall back to English until entered in Admin → Menu. Category labels in ja/ko only where printed on the menu.
+  `npm run seed:menu` loads them once into a new database (`-- --force` replaces all dishes). Homepage "signature dishes" are an editorial pick, editable in Admin.
+- Gallery section stays hidden until real images are published.
+- Production serves the admin at the domain root (`/admin`); it is not designed for a sub-path.
+- Not done: GSAP/ScrollTrigger/Three.js (packages could not be installed), generated imagery, 3D food models, available-seating-options setting.

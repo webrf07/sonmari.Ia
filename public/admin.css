@@ -6,3 +6,4 @@
 .tools{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}.tools input,.tools select{width:auto}.thumb{width:90px;height:90px;object-fit:cover}
 .panel{border:1px solid var(--gold);padding:1.5rem;margin:1.5rem 0}.login{max-width:360px;margin:15vh auto;padding:1rem}.login form{grid-template-columns:1fr}
 @media(max-width:800px){.shell{grid-template-columns:minmax(0,1fr)}.page{min-width:0}.tools input,.tools select{max-width:100%}aside{flex-direction:row;flex-wrap:wrap}.page{padding:1rem}}
+#toast{position:fixed;bottom:1rem;right:1rem;background:var(--burgundy);border:1px solid var(--gold);padding:.8rem 1.2rem;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .3s;z-index:20}#toast.on{opacity:1}

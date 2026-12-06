@@ -2,7 +2,7 @@ import http from 'node:http';
 import {readFile,writeFile,unlink} from 'node:fs/promises';
 import {randomBytes,createHash} from 'node:crypto';
 import path from 'node:path';
-import {db,DATA,DEFAULTS,getSetting,setSetting,checkPassword,hashPassword} from './db.js';
+import {db,DATA,DEFAULTS,getSetting,setSetting,checkPassword,hashPassword,seedMenu} from './db.js';
 import {validateReservation,zonedNow,STATUSES} from './validate.js';
 
 const PROD=process.env.APP_MODE==='production';
@@ -23,7 +23,7 @@ const cookie=(v,age)=>`sid=${v}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${ag
 const MENUS=['dinner','lunch','drink'];
 const url_ok=v=>!v||/^https:\/\//.test(v);
 const TABLES={
- menu:{table:'menu_items',cols:['menu','category','category_ja','category_ko','name_en','name_ja','name_ko','desc_en','desc_ja','desc_ko','price','image','available','published','position']},
+ menu:{table:'menu_items',cols:['menu','category','category_ja','category_ko','name_en','name_ja','name_ko','desc_en','desc_ja','desc_ko','price','image','available','published','featured','veg','limited','raw','position']},
  gallery:{table:'gallery',cols:['image','caption','hero','published','position']}};
 const imageOk=v=>!v||/^\/(uploads|assets)\/[\w.-]+$/.test(v);
 
@@ -31,7 +31,7 @@ function publicData(preview){
  const where=preview?'':'WHERE published=1';
  const {policy,enabled,interval,open,close,minParty,maxParty,maxTables,advanceDays,timezone}=getSetting('booking');
  return {demo:!PROD,general:getSetting('general'),hours:getSetting('hours'),booking:{policy,enabled,interval,open,close,minParty,maxParty,maxTables,advanceDays,timezone},
-  languages:getSetting('languages'),translations:getSetting('translations'),menuImages:getSetting('menuImages'),
+  languages:getSetting('languages'),translations:getSetting('translations'),
   menu:db.prepare(`SELECT * FROM menu_items ${where} ORDER BY position,id`).all(),gallery:db.prepare(`SELECT * FROM gallery ${where} ORDER BY position,id`).all()};
 }
 
@@ -105,7 +105,6 @@ async function api(req,res,url){
   if(m==='GET')return send(res,200,getSetting(id));
   const b=await body(req),next={...DEFAULTS[id],...getSetting(id),...b};
   if(id==='general'&&!['instagram','maps','website'].every(k=>url_ok(next[k])))return send(res,422,{error:'links must start with https://'});
-  if(id==='menuImages'&&!MENUS.every(k=>imageOk(next[k])))return send(res,422,{error:'invalid image path'});
   if(id==='languages'&&(!Array.isArray(next.enabled)||!next.enabled.includes(next.default)||!next.enabled.every(l=>['en','ja','ko'].includes(l))))return send(res,422,{error:'default language must be enabled'});
   if(id==='hours'&&(next.week?.length!==7||!Array.isArray(next.holidays)))return send(res,422,{error:'invalid hours'});
   if(id==='booking'){
@@ -144,5 +143,6 @@ export const server=http.createServer(async(req,res)=>{
  }catch(e){if(e?.status)return send(res,e.status,{error:e.message});if(req.url.startsWith('/api/')){console.error(e);return send(res,500,{error:'server error'})}res.writeHead(404);res.end('Not found')}
 });
 if(process.argv[1]===import.meta.filename){
+ seedMenu();
  if(PROD&&!process.env.DATA_DIR){console.error('Set DATA_DIR to persistent storage before running in production.');process.exit(1)}
  const port=process.env.PORT||3000;server.listen(port,()=>console.log(`SONMARI ${PROD?'PRODUCTION':'DEMO'} http://localhost:${port}`))}

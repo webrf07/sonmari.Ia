@@ -13,24 +13,21 @@ try{
   const p=await b.newPage({viewport:{width:w,height:800},hasTouch:w<800}),bad=[];
   p.on('response',r=>r.status()>=400&&bad.push(r.status()+' '+r.url()));p.on('requestfailed',r=>bad.push(r.url()));p.on('pageerror',e=>bad.push(e.message));p.on('console',m=>m.type()==='error'&&bad.push(m.text()));
   p.on('request',r=>(r.method()!=='GET'||r.url().includes('/api/')||!/^(data:|http:\/\/localhost)/.test(r.url()))&&bad.push('unexpected '+r.url()));
-  await p.goto(base);await p.waitForSelector('.card');await p.reload();await p.waitForSelector('.card');
+  await p.goto(base);await p.waitForSelector('.tab');await p.reload();await p.waitForSelector('.tab');
   const overflow=()=>p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
   for(const l of ['日本語','한국어','EN']){
    await p.getByRole('button',{name:l,exact:true}).click();assert.equal(await overflow(),0,`${w} ${l} overflow`);
    const clipped=await p.evaluate(()=>[...document.querySelectorAll('header>*')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).length);assert.equal(clipped,0,`${w} ${l} header clipped`);
   }
-  await p.getByRole('button',{name:'한국어',exact:true}).click();await p.reload();await p.waitForSelector('.card');
+  await p.getByRole('button',{name:'한국어',exact:true}).click();await p.reload();await p.waitForSelector('.tab');
   assert.equal(await p.getAttribute('html','lang'),'ko');await p.getByRole('button',{name:'EN',exact:true}).click();
   if(w<=800){await p.click('#burger');await p.click('#links a[href="#menu"]')}
-  for(const i of [0,1,2]){await p.locator('.card').nth(i).click();assert.equal(await p.locator('.item').count(),2);await p.locator('#menuPanel .sheet img').click();
-   await p.waitForFunction(()=>document.querySelector('#big').naturalWidth>0);await p.click('[data-a=in]');await p.keyboard.press('Escape');assert.equal(await p.locator('#box[open]').count(),0)}
-  await p.locator('#gallery').scrollIntoViewIfNeeded();assert.equal(await p.locator('#grid button').count(),6);
-  await p.locator('#grid button').first().click();const src=()=>p.getAttribute('#big','src'),a=await src();
-  await p.click('[data-a=next]');assert.notEqual(await src(),a);await p.click('[data-a=prev]');assert.equal(await src(),a);
-  await p.evaluate(()=>{const box=document.querySelector('#box'),t=x=>new Touch({identifier:1,target:box,clientX:x,clientY:200});if(!window.Touch)return;
-   box.dispatchEvent(new TouchEvent('touchstart',{touches:[t(300)],changedTouches:[t(300)]}));box.dispatchEvent(new TouchEvent('touchend',{touches:[],changedTouches:[t(100)]}))});
-  if(w<800)assert.notEqual(await src(),a,'swipe');
-  await p.click('[data-a=close]');
+  for(const i of [0,1,2]){await p.locator('.tab').nth(i).click();assert.ok(await p.locator('.dish').count()>10,'menu '+i)}
+  await p.locator('.tab').first().click();const all=await p.locator('.dish').count();await p.fill('#q','uni');const some=await p.locator('.dish').count();assert.ok(some>0&&some<all,'search');await p.fill('#q','');
+  await p.locator('.chip').nth(2).click();assert.ok(await p.locator('.group').count()===1,'category filter');
+  assert.equal(await p.locator('#gallery').isHidden(),true,'gallery hidden when empty');assert.equal(await p.locator('#featList .feat').count(),4);
+  assert.equal(await p.locator('#gl').count(),1,'webgl canvas');
+  assert.equal(await p.locator('dialog[open]').count(),0);
   await p.locator('#form button').click();await p.waitForFunction(()=>document.querySelector('#e_name').textContent);assert.ok(await p.locator('#e_phone').textContent());
   await p.fill('#name','Test');await p.fill('#phone','2135550100');await p.fill('#date',new Date(Date.now()+2*864e5).toISOString().slice(0,10));await p.locator('#form button').click();
   await p.waitForSelector('#done:not([hidden])');assert.match(await p.textContent('#done'),/Nothing was saved or sent/);

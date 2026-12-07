@@ -22,6 +22,7 @@ export const DEFAULTS={
  booking:{enabled:true,interval:30,open:'11:30',close:'21:30',minParty:1,maxParty:10,maxTables:3,maxGuestsPerSlot:40,maxTablesPerSlot:12,timezone:'UTC',advanceDays:60,policy:''},
  languages:{default:'en',enabled:['en','ja','ko']},
  translations:{en:{},ja:{},ko:{}},
+ photos:{hero:'',story:'',banner:''},
  notifications:{newReservation:false,confirmation:false,cancellation:false,email:''}
 };
 export function getSetting(k){const r=db.prepare('SELECT value FROM settings WHERE key=?').get(k);if(!r)return structuredClone(DEFAULTS[k]);

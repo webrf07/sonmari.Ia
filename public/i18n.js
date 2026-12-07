@@ -24,3 +24,22 @@ ko:{search:'메뉴 검색',all:'전체',limitedT:'한정',vegT:'채식',noResult
  allergy:'음식과 음료에는 알레르기 유발 성분이 포함될 수 있습니다. 식품 알레르기가 있으시면 직원에게 알려 주세요. 날것 또는 덜 익힌 육류, 가금류, 해산물, 조개류, 달걀의 섭취는 식중독 위험을 높일 수 있습니다.'}};
 for(const l of Object.keys(X))Object.assign(STRINGS[l],X[l]);
 for(const k of Object.keys(X.en))if(!KEYS.includes(k))KEYS.push(k);
+
+const Y={
+en:{about:'About us',specials:'Specials',contact:'Contact',reserveBtn:'Reserve a table',heroLabel:'AUTHENTIC JAPANESE & KOREAN CUISINE',viewMenuBtn:'View our menu',ourStoryBtn:'Our story',badgeA:'PREMIUM',badgeB:'QUALITY',badgeC:'FRESH INGREDIENTS',
+ feat1H:'Fresh ingredients',feat1P:'We source fresh ingredients and carefully selected seafood.',feat2H:'Expert chefs',feat2P:'Our chefs bring skill, experience, and passion to every dish.',feat3H:'Authentic recipes',feat3P:'Traditional techniques combined with refined craftsmanship.',feat4H:'Warm hospitality',feat4P:'Experience genuine Japanese and Korean hospitality.',
+ learnMore:'Learn more',exc1:'JAPANESE EXCELLENCE',exc2:'IN EVERY DETAIL',hlH:'OUR MENU HIGHLIGHTS',viewFull:'View full menu',closeMenu:'Close menu',viewDish:'View on the menu',
+ bannerH:'RESERVE YOUR TABLE',bannerSub:'FOR AN EXCEPTIONAL EXPERIENCE',bannerP:'Join us for an unforgettable dining experience. We look forward to welcoming you.',findTable:'Find a table',yourDetails:'Your details',guestOne:'Guest',guestMany:'Guests',
+ quick:'QUICK LINKS',locT:'LOCATION',newsH:'NEWSLETTER',newsP:'Subscribe for updates, special offers, and more!',newsPh:'Enter your email',newsNote:'Newsletter is not connected yet. Nothing was saved.',notProvided:'To be provided by the restaurant',brandLine:'Japanese and Korean dining.'},
+ja:{about:'私たちについて',specials:'おすすめ',contact:'お問い合わせ',reserveBtn:'席を予約',heroLabel:'本格的な日本料理と韓国料理',viewMenuBtn:'メニューを見る',ourStoryBtn:'私たちの物語',badgeA:'プレミアム',badgeB:'品質',badgeC:'新鮮な食材',
+ feat1H:'新鮮な食材',feat1P:'新鮮な食材と、厳選した魚介を仕入れています。',feat2H:'熟練の料理人',feat2P:'料理人の技と経験、情熱をすべての一皿に。',feat3H:'本格レシピ',feat3P:'伝統的な技法と洗練された技を組み合わせます。',feat4H:'温かいおもてなし',feat4P:'本物の日本と韓国のおもてなしをご体験ください。',
+ learnMore:'詳しく見る',exc1:'日本の卓越',exc2:'細部にまで',hlH:'メニューのおすすめ',viewFull:'メニュー全体を見る',closeMenu:'メニューを閉じる',viewDish:'メニューで見る',
+ bannerH:'テーブルのご予約',bannerSub:'特別なひとときのために',bannerP:'忘れられないお食事のひとときをご一緒に。ご来店をお待ちしております。',findTable:'お席を探す',yourDetails:'お客様情報',guestOne:'名',guestMany:'名',
+ quick:'クイックリンク',locT:'所在地',newsH:'ニュースレター',newsP:'最新情報や特別オファーをお届けします。',newsPh:'メールアドレス',newsNote:'ニュースレターはまだ接続されていません。何も保存されていません。',notProvided:'店舗からの情報をお待ちください',brandLine:'日本と韓国の食。'},
+ko:{about:'소개',specials:'스페셜',contact:'문의',reserveBtn:'테이블 예약',heroLabel:'정통 일식 & 한식',viewMenuBtn:'메뉴 보기',ourStoryBtn:'우리의 이야기',badgeA:'프리미엄',badgeB:'품질',badgeC:'신선한 재료',
+ feat1H:'신선한 재료',feat1P:'신선한 재료와 엄선한 해산물을 사용합니다.',feat2H:'숙련된 셰프',feat2P:'셰프의 기술과 경험, 열정을 모든 요리에 담습니다.',feat3H:'정통 레시피',feat3P:'전통 기법과 세련된 장인정신을 결합했습니다.',feat4H:'따뜻한 환대',feat4P:'진정한 일본과 한국의 환대를 경험하세요.',
+ learnMore:'자세히 보기',exc1:'일본의 탁월함',exc2:'모든 디테일에',hlH:'대표 메뉴',viewFull:'전체 메뉴 보기',closeMenu:'메뉴 닫기',viewDish:'메뉴에서 보기',
+ bannerH:'테이블 예약',bannerSub:'특별한 경험을 위해',bannerP:'잊지 못할 식사를 함께하세요. 방문을 기다리겠습니다.',findTable:'테이블 찾기',yourDetails:'고객 정보',guestOne:'명',guestMany:'명',
+ quick:'바로가기',locT:'위치',newsH:'뉴스레터',newsP:'소식과 특별 혜택을 받아보세요!',newsPh:'이메일 입력',newsNote:'뉴스레터는 아직 연결되지 않았습니다. 아무것도 저장되지 않았습니다.',notProvided:'레스토랑에서 제공 예정',brandLine:'일식과 한식 다이닝.'}};
+for(const l of Object.keys(Y))Object.assign(STRINGS[l],Y[l]);
+for(const k of Object.keys(Y.en))if(!KEYS.includes(k))KEYS.push(k);

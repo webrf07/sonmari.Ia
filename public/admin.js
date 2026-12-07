@@ -130,6 +130,7 @@ const pages={
   const section=async(key,title,fields)=>v.append(editor(title,fields,await api('admin/settings/'+key),d=>api('admin/settings/'+key,'POST',d)));
   await section('general','General',[['name','Restaurant name'],['phone','Telephone'],['email','Email'],['address','Address','area'],['instagram','Instagram URL'],['website','Website URL'],['maps','Google Maps URL']]);
   await section('booking','Reservations',[['enabled','Reservations enabled','check'],['interval','Time interval (minutes)','number'],['open','First booking time','time'],['close','Last booking time','time'],['minParty','Minimum party','number'],['maxParty','Maximum party','number'],['maxTables','Maximum tables','number'],['maxGuestsPerSlot','Maximum guests per time slot','number'],['maxTablesPerSlot','Maximum tables per time slot','number'],['timezone','Restaurant time zone (e.g. Europe/Paris)'],['advanceDays','Book up to N days ahead','number'],['policy','Cancellation policy','area']]);
+  await section('photos','Page photographs (hero, restaurant interior, reservation banner)',[['hero','Hero photograph','file'],['story','Restaurant interior photograph','file'],['banner','Reservation banner photograph','file']]);
   v.append(el('p',{className:'notice',textContent:'Email is NOT connected. These preferences are saved, but no email is sent.'}));
   await section('notifications','Notifications',[['newReservation','New reservation','check'],['confirmation','Confirmation','check'],['cancellation','Cancellation','check'],['email','Notification email','email']]);
  }

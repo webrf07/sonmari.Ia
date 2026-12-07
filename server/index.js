@@ -31,7 +31,7 @@ function publicData(preview){
  const where=preview?'':'WHERE published=1';
  const {policy,enabled,interval,open,close,minParty,maxParty,maxTables,advanceDays,timezone}=getSetting('booking');
  return {demo:!PROD,general:getSetting('general'),hours:getSetting('hours'),booking:{policy,enabled,interval,open,close,minParty,maxParty,maxTables,advanceDays,timezone},
-  languages:getSetting('languages'),translations:getSetting('translations'),
+  languages:getSetting('languages'),translations:getSetting('translations'),photos:getSetting('photos'),
   menu:db.prepare(`SELECT * FROM menu_items ${where} ORDER BY position,id`).all(),gallery:db.prepare(`SELECT * FROM gallery ${where} ORDER BY position,id`).all()};
 }
 
@@ -105,6 +105,7 @@ async function api(req,res,url){
   if(m==='GET')return send(res,200,getSetting(id));
   const b=await body(req),next={...DEFAULTS[id],...getSetting(id),...b};
   if(id==='general'&&!['instagram','maps','website'].every(k=>url_ok(next[k])))return send(res,422,{error:'links must start with https://'});
+  if(id==='photos'&&!['hero','story','banner'].every(k=>imageOk(next[k])))return send(res,422,{error:'invalid image path'});
   if(id==='languages'&&(!Array.isArray(next.enabled)||!next.enabled.includes(next.default)||!next.enabled.every(l=>['en','ja','ko'].includes(l))))return send(res,422,{error:'default language must be enabled'});
   if(id==='hours'&&(next.week?.length!==7||!Array.isArray(next.holidays)))return send(res,422,{error:'invalid hours'});
   if(id==='booking'){

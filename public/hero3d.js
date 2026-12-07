@@ -11,15 +11,15 @@ float gate(vec3 p){vec3 q=p;q.x=abs(q.x);
 float trace(vec3 ro,vec3 rd){float t=0.;for(int i=0;i<64;i++){float d=gate(ro+rd*t);if(d<.002)return t;t+=d;if(t>30.)break;}return 1e9;}
 vec3 nrm(vec3 p){vec2 e=vec2(.002,0);return normalize(vec3(gate(p+e.xyy)-gate(p-e.xyy),gate(p+e.yxy)-gate(p-e.yxy),gate(p+e.yyx)-gate(p-e.yyx)));}
 vec3 sky(vec3 rd){float y=max(rd.y,0.);
- vec3 c=mix(vec3(.2,.06,.07),vec3(.012,.01,.016),smoothstep(0.,.55,y));
+ vec3 c=mix(vec3(.15,.1,.06),vec3(.012,.01,.016),smoothstep(0.,.55,y));
  vec3 sd=normalize(vec3(0.,.2,-1.));float d=dot(rd,sd);
- c+=vec3(.95,.34,.18)*smoothstep(.9935,.9948,d)*1.1+vec3(.6,.2,.12)*pow(max(d,0.),50.)*.9+vec3(.8,.55,.3)*pow(max(d,0.),300.)*.5;
+ c+=vec3(.85,.64,.34)*smoothstep(.9935,.9948,d)*.7+vec3(.5,.34,.15)*pow(max(d,0.),50.)*.55+vec3(.8,.62,.35)*pow(max(d,0.),300.)*.3;
  vec2 g=floor(rd.xz/(rd.y+.35)*70.);float h=fract(sin(dot(g,vec2(12.9,78.2)))*43758.5);c+=step(.996,h)*smoothstep(.25,.7,y)*.6;
  return c;}
 vec3 gateCol(vec3 p,vec3 rd){vec3 n=nrm(p);vec3 key=normalize(vec3(-.5,.6,.7));
- vec3 alb=p.y>2.46?vec3(.045,.04,.04):vec3(.5,.06,.05);
+ vec3 alb=p.y>2.46?vec3(.045,.04,.04):vec3(.3,.045,.04);
  float dif=max(dot(n,key),0.),rim=pow(1.-max(dot(n,-rd),0.),3.);
- return alb*(.08+.6*dif*vec3(1.,.72,.5))+rim*vec3(.55,.18,.1)*.55;}
+ return alb*(.08+.6*dif*vec3(1.,.72,.5))+rim*vec3(.6,.42,.2)*.45;}
 vec3 scene(vec3 ro,vec3 rd){
  float tg=trace(ro,rd);float tw=rd.y<-.0001?-ro.y/rd.y:1e9;vec3 col;
  if(tg<tw&&tg<1e8){col=gateCol(ro+rd*tg,rd);}
@@ -28,7 +28,7 @@ vec3 scene(vec3 ro,vec3 rd){
   vec3 rr=reflect(rd,n);float tr=trace(p+n*.02,rr);
   vec3 rc=tr<1e8?gateCol(p+rr*tr,rr):sky(rr);
   float f=mix(.35,1.,pow(1.-max(dot(-rd,n),0.),5.));
-  col=mix(vec3(.012,.008,.012),rc,f);col=mix(col,vec3(.1,.035,.04),1.-exp(-tw*.035));}
+  col=mix(vec3(.012,.008,.012),rc,f);col=mix(col,vec3(.07,.05,.03),1.-exp(-tw*.035));}
  else col=sky(rd);
  return col;}
 void main(){vec2 uv=(gl_FragCoord.xy-.5*R)/R.y;
@@ -36,7 +36,7 @@ void main(){vec2 uv=(gl_FragCoord.xy-.5*R)/R.y;
  vec3 ta=vec3(M.x*.2,.9+S*.4,0.);
  vec3 f=normalize(ta-ro),r=normalize(cross(f,vec3(0,1,0))),u=cross(r,f);
  vec3 rd=normalize(uv.x*r+uv.y*u+1.5*f);
- vec3 col=scene(ro,rd);
+ vec3 col=scene(ro,rd);col=col/(1.+col*.7);
  vec2 q=gl_FragCoord.xy/R;col*=.45+.55*pow(16.*q.x*q.y*(1.-q.x)*(1.-q.y),.3);
  col+=(fract(sin(dot(gl_FragCoord.xy+T,vec2(12.9898,78.233)))*43758.5453)-.5)*.025;
  gl_FragColor=vec4(pow(max(col,0.),vec3(.92)),1.);}`;
@@ -57,7 +57,7 @@ export function startHero(cv,{still=false,scale=.7}={}){
  size();
  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(raf);cv.remove()});
  if(still){draw(3.5);addEventListener('resize',()=>{size();draw(3.5)});return true}
- cv.parentElement.addEventListener('pointermove',e=>{tx=(e.clientX/innerWidth-.5)*2;ty=-(e.clientY/innerHeight-.5)*2},{passive:true});
+ addEventListener('pointermove',e=>{tx=(e.clientX/innerWidth-.5)*2;ty=-(e.clientY/innerHeight-.5)*2},{passive:true});
  new IntersectionObserver(([e])=>visible=e.isIntersecting).observe(cv);
  addEventListener('resize',size);
  const frame=now=>{raf=requestAnimationFrame(frame);if(!visible||document.hidden)return;mx+=(tx-mx)*.04;my+=(ty-my)*.04;draw((now-t0)/1000)};

@@ -9,7 +9,7 @@ const snapshot=()=>readdirSync(new URL('dist',root),{recursive:true,withFileType
 test('committed dist/ matches a fresh build',()=>{const before=snapshot();execFileSync('node',['scripts/build-pages.js'],{cwd:root});assert.equal(snapshot(),before,'run npm run build:pages and commit dist/')});
 test('static demo files and asset paths',()=>{
  for(const f of ['index.html','site.js','site.css','i18n.js','validate.js','demo-data.json','assets','hero3d.js'])assert.ok(has('dist/'+f),f);
- for(const f of ['admin.html','admin.js','server','data'])assert.ok(!has('dist/'+f),f+' must not be published');
+ for(const f of ['admin.html','admin.js','admin-base.css','server','data','menu-dinner.jpg'])assert.ok(!has('dist/'+f),f+' must not be published');
  const html=read('dist/index.html');assert.ok(html.includes('name="static-demo"'));assert.ok(!/(src|href)="\//.test(html),'root-relative URL');
  const d=JSON.parse(read('dist/demo-data.json'));
  for(const p of d.gallery.map(g=>g.image)){assert.ok(!p.startsWith('/'));assert.ok(has('dist/'+p),p)}

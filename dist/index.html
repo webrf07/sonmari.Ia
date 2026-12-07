@@ -1,18 +1,29 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="static-demo"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SONMARI — Japanese &amp; Korean Dining (unofficial concept)</title><meta name="description" content="Unofficial concept website for a Japanese and Korean dining experience."><meta name="robots" content="noindex">
-<link rel="stylesheet" href="site.css?v=41581b58"></head><body>
-<header id="nav"><a href="#home" class="logo">SONMARI</a><button id="burger" aria-expanded="false" aria-label="Menu">☰</button>
-<nav id="links"><a href="#home" data-t="home"></a><a href="#story" data-t="story"></a><a href="#menu" data-t="menu"></a><a href="#gallery" data-t="gallery"></a><a href="#reservations" data-t="reservations"></a></nav><div id="langs"></div></header>
+<link rel="stylesheet" href="site.css?v=70edcf7e"></head><body>
+<header id="nav"><a class="brand" href="#home"><img src="assets/logo.jpg" alt="" width="52" height="52"><span>SONMARI</span></a>
+<nav id="links"><a href="#home" data-t="home"></a><a href="#story" data-t="about"></a><a href="#menu" data-t="menu"></a><a href="#specials" data-t="specials"></a><a href="#gallery" data-t="gallery"></a><a href="#reservations" data-t="reservations"></a><a href="#contact" data-t="contact"></a></nav>
+<div class="hright"><div id="langs"></div><a class="btn reserve" href="#reservations"><span data-i="calendar"></span><span data-t="reserveBtn"></span></a><button id="burger" aria-expanded="false" aria-label="Menu">☰</button></div></header>
 <p id="state" role="status">Loading…</p><noscript><p>This website needs JavaScript.</p></noscript>
 <main>
-<section id="home" class="hero"><div id="heroBg"></div><p class="mark">SONMARI</p><p id="ribbon" data-t="ribbon" hidden></p><h1 id="h1"></h1><p data-t="sub"></p><p class="ctas"><a class="btn" href="#menu" data-t="explore"></a><a class="btn solid" href="#reservations" data-t="reserve"></a></p><span class="scroll" data-t="scroll"></span></section>
-<section id="story" class="split reveal"><h2 data-t="storyH"></h2><div><p data-t="storyP"></p><img src="assets/logo.jpg" alt="SONMARI logo" loading="lazy" width="150" height="150"></div></section>
-<section class="experience"><div class="reveal"><h3 data-t="expH1"></h3><p data-t="expP1"></p></div><div class="reveal"><h3 data-t="expH2"></h3><p data-t="expP2"></p></div><div class="reveal"><h3 data-t="expH3"></h3><p data-t="expP3"></p></div></section>
-<section id="menu" class="reveal"><h2 data-t="menu"></h2><div id="tabs" class="tabs" role="group"></div><div class="tools2"><div id="chips" class="chips" role="group"></div><input id="q" type="search" autocomplete="off"></div><div id="menuList" aria-live="polite"></div><p class="note" data-t="menuNote"></p></section>
-<section id="featured" class="reveal"><h2 data-t="featuredH"></h2><div id="featList"></div></section>
+<section id="home" class="hero"><div class="hero-copy"><p class="eyebrow" data-t="heroLabel"></p><h1 id="h1"></h1><div class="orn"><i></i><span data-i="flower"></span><i></i></div><p class="lead" data-t="sub"></p><p id="ribbon" data-t="ribbon" hidden></p>
+<p class="ctas"><a class="btn fill" href="#menu"><span data-t="viewMenuBtn"></span><span data-i="chev"></span></a><a class="btn" href="#story"><span data-t="ourStoryBtn"></span><span data-i="flower"></span></a></p></div>
+<div class="hero-visual" id="heroVisual"><svg class="badge-q" viewBox="0 0 140 140" role="img" aria-label="Premium quality, fresh ingredients"><defs><path id="ba" d="M30,70 A40,40 0 0 1 110,70"/><path id="bb" d="M22,70 A48,48 0 0 0 118,70"/></defs><circle cx="70" cy="70" r="66" class="r1"/><circle cx="70" cy="70" r="60" class="r2"/><g class="spin"><text><textPath href="#ba" startOffset="50%" text-anchor="middle" data-t="badgeA"></textPath></text><text><textPath href="#bb" startOffset="50%" text-anchor="middle" data-t="badgeC"></textPath></text></g><text x="70" y="76" text-anchor="middle" class="q" data-t="badgeB"></text></svg></div></section>
+<section class="features reveal" aria-label="Highlights"><div><span data-i="fish"></span><section><h3 data-t="feat1H"></h3><p data-t="feat1P"></p></section></div><div><span data-i="chef"></span><section><h3 data-t="feat2H"></h3><p data-t="feat2P"></p></section></div><div><span data-i="knife"></span><section><h3 data-t="feat3H"></h3><p data-t="feat3P"></p></section></div><div><span data-i="bowl"></span><section><h3 data-t="feat4H"></h3><p data-t="feat4P"></p></section></div></section>
+<section id="story" class="story reveal"><div class="s-copy"><p class="eyebrow" data-t="story"></p><h2 data-t="storyH"></h2><p data-t="storyP"></p><a class="btn" href="#menu"><span data-t="learnMore"></span><span data-i="chev"></span></a></div>
+<div class="s-photo slot" id="storyPhoto" role="img" aria-label="Restaurant interior"></div>
+<aside class="s-side"><div class="emblem"><img src="assets/logo.jpg" alt="" width="64" height="64"></div><hr><h3 data-t="exc1"></h3><p data-t="exc2"></p><div class="waves"></div></aside></section>
+<section id="specials" class="hl reveal"><div class="hl-head"><span></span><h2 data-t="hlH"></h2><span></span><a href="#menu" class="more"><span data-t="viewFull"></span><span data-i="arrow"></span></a></div>
+<div class="hl-wrap"><button class="arrow" id="hlPrev" aria-label="Previous"><span data-i="chevl"></span></button><div id="hlTrack" tabindex="0"></div><button class="arrow" id="hlNext" aria-label="Next"><span data-i="chev"></span></button></div></section>
+<section id="menu" class="fullmenu" hidden><div class="fm-head"><h2 data-t="menu"></h2><button type="button" id="menuClose" class="btn"><span data-t="closeMenu"></span></button></div><div id="tabs" class="tabs" role="group"></div><div class="tools2"><div id="chips" class="chips" role="group"></div><input id="q" type="search" autocomplete="off"></div><div id="menuList" aria-live="polite"></div><p class="note" data-t="menuNote"></p></section>
 <section id="gallery" class="reveal"><h2 data-t="galleryH"></h2><div id="grid"></div></section>
-<section id="reservations" class="reveal"><h2 data-t="resH"></h2><p data-t="resSub"></p><p id="demo" class="notice" data-t="demoNote"></p><form id="form" novalidate></form><div id="done" role="status" hidden></div></section>
-<section id="visit" class="reveal"><h2 data-t="visit"></h2><div id="info"></div></section>
-</main><footer><p data-t="allergy"></p><p data-t="unofficial"></p></footer>
+<section id="reservations" class="banner reveal"><div class="bn"><div class="b-photo slot" id="bannerPhoto" role="img" aria-label=""></div>
+<div class="b-copy"><h2 data-t="bannerH"></h2><h3 data-t="bannerSub"></h3><div class="orn"><i></i><span data-i="flower"></span><i></i></div><p data-t="bannerP"></p></div>
+<form id="form" class="b-form" novalidate></form></div><p id="demo" class="notice" data-t="demoNote"></p><div id="done" role="status" hidden></div></section>
+</main>
+<footer id="contact"><div class="f-grid"><div class="f-brand"><a class="brand" href="#home"><img src="assets/logo.jpg" alt="" width="60" height="60"><span>SONMARI</span></a><p data-t="brandLine"></p><div id="fSocial" class="social"></div></div>
+<div><h4 data-t="quick"></h4><ul id="fLinks"></ul></div><div><h4 data-t="hoursT"></h4><div id="fHours"></div></div><div><h4 data-t="locT"></h4><div id="fLoc"></div></div>
+<div><h4 data-t="newsH"></h4><p data-t="newsP"></p><form id="news" class="news"><input type="email" id="newsEmail" required><button class="btn fill" aria-label="Subscribe"><span data-i="arrow"></span></button></form><p id="newsMsg" class="muted" role="status"></p></div></div>
+<p class="f-note" data-t="allergy"></p><p class="f-copy" id="copy"></p></footer>
 <dialog id="box"><div class="bar"><button data-a="prev">‹</button><button data-a="out">−</button><button data-a="in">+</button><button data-a="full">⛶</button><button data-a="next">›</button><button data-a="close">✕</button></div><div class="stage"><img id="big" alt=""></div></dialog>
-<script type="module" src="site.js?v=41581b58"></script></body></html>
+<script type="module" src="site.js?v=70edcf7e"></script></body></html>

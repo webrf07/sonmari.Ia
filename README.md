@@ -63,3 +63,10 @@ Demo content lives in `demo/`; admin edits do not change the Pages site.
 - Gallery section stays hidden until real images are published.
 - Production serves the admin at the domain root (`/admin`); it is not designed for a sub-path.
 - Not done: GSAP/ScrollTrigger/Three.js (packages could not be installed), generated imagery, 3D food models, available-seating-options setting.
+
+## Sakura-reference layout (December 2026)
+
+Layout follows the supplied reference (header, hero, 4 features, story, 6 menu highlights, reservation banner, 5-column footer) with SONMARI branding.
+No photographs exist in the repository: the hero shows the real-time WebGL scene, other photo areas show designed panels.
+Add real photos in Admin → Settings → Page photographs (hero, restaurant interior, reservation banner) and dish photos in Admin → Menu.
+The full menu opens inline from "View full menu" (no popup). The newsletter box is not connected to anything and says so.
